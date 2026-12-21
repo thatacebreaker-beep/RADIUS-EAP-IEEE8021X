@@ -33,7 +33,7 @@ A hardened Docker Compose setup for running **FreeRADIUS** configured for **IEEE
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com
+git clone https://github.com/thatacebreaker-beep/RADIUS-EAP-IEEE8021X
 cd RADIUS-EAP-IEEE8021X
 ```
 
