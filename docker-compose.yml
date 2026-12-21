@@ -23,4 +23,4 @@ services:
       - ./raddb/sites-enabled/default:/etc/raddb/sites-enabled/default:ro
       - ./certs:/etc/raddb/certs:ro
     # Uncomment for foreground debugging:
-    # command: ["-X"]
+    command: ["-X"]
