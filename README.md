@@ -7,11 +7,7 @@ A hardened Docker Compose setup for running **FreeRADIUS** configured for **IEEE
 ```text
 .
 ├── certs/
-│   ├── ca_chain.pem                  # Certificate Authority chain used to verify client & server certs (gitignored)
-│   ├── server.pem                    # RADIUS server public certificate (gitignored)
-│   └── server.key                    # RADIUS server private key (gitignored)
 ├── raddb/                            # FreeRADIUS configuration directory mapped to /etc/raddb
-│   ├── clients.conf                  # RADIUS clients (switches, access points, VPN gateways)
 │   ├── mods-enabled/
 │   │   └── eap                       # EAP-TLS & certificate path configuration
 │   └── sites-enabled/
