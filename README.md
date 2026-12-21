@@ -9,6 +9,7 @@ A hardened Docker Compose setup for running **[FreeRADIUS/freeradius-server](htt
 ├── certs/                            # (Git-ignored) Local directory for CA, server cert, key
 ├── raddb/                            # FreeRADIUS configuration directory mapped to /etc/raddb
 │   ├── clients.conf                  # RADIUS clients (switches, access points, monitoring clients)
+│   ├── radiusd.conf                  # RADIUS Deamon config
 │   ├── mods-enabled/
 │   │   └── eap                       # EAP-TLS & certificate path configuration
 │   └── sites-enabled/
