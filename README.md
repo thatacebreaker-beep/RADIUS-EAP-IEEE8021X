@@ -193,3 +193,25 @@ docker logs -f freeradius
 | :--- | :--- | :--- |
 | `1812` | UDP | RADIUS Authentication (IEEE 802.1X / EAP-TLS) |
 | `1813` | UDP | RADIUS Accounting |
+
+## Recommended `.gitignore`
+
+```gitignore
+certs/
+*.pem
+*.key
+*.crt
+
+# Local environment overrides
+.env
+.env.*
+raddb/clients.conf
+
+# Runtime logs and temporary files
+*.log
+*.pid
+.DS_Store
+Thumbs.db
+```
+
+---
