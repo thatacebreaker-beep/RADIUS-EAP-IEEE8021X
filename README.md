@@ -43,9 +43,15 @@ cd RADIUS-EAP-IEEE8021X
 Place your server certificate, private key, and CA chain inside `./certs/` (these files are ignored by `.gitignore`):
 
 ```bash
+mkdir -p certs
+chmod 700 certs
+
 cp /path/to/ca_chain.pem ./certs/ca_chain.pem
 cp /path/to/server.pem ./certs/server.pem
 cp /path/to/server.key ./certs/server.key
+
+# Lock down sensitive files
+chmod 644 certs/*
 ```
 
 ### 3. Verify Certificate Paths in `./raddb/mods-enabled/eap`
@@ -149,18 +155,7 @@ client switch-core-01 {
 * **`shortname`:** Label used in FreeRADIUS logs to identify the client.
 * **`secret`:** Shared secret configured identically on both FreeRADIUS and your client device. Generate a strong random string with `openssl rand -base64 32`.
 
-### 5. Set Host File Permissions
-Apply the ownership and permissions from the [Hardening](#hardening) section below so the container's `freerad` user (`UID 101`) can read `./raddb` and `./certs`:
-
-```bash
-sudo chown -R 101:101 ./raddb ./certs
-sudo chmod 750 ./raddb ./certs
-sudo find ./raddb -type f -exec chmod 640 {} +
-sudo chmod 640 ./certs/server.key
-sudo chmod 644 ./certs/server.pem ./certs/ca_chain.pem
-```
-
-### 6. Start the Service
+### 5. Start the Service
 Launch FreeRADIUS in detached mode:
 
 ```bash
@@ -177,17 +172,6 @@ The `docker-compose.yml` applies the following defense-in-depth restrictions:
 * **Dropped capabilities (`cap_drop: [ALL]`):** Strips all Linux kernel capabilities.
 * **Privilege escalation prevention (`no-new-privileges:true`):** Blocks processes from gaining elevated privileges via `setuid`/`setgid` binaries.
 * **Ephemeral `tmpfs` mounts:** Isolates writable runtime directories (`/tmp`, `/var/run/freeradius`, `/var/log/freeradius`) in memory with `noexec` on `/tmp`.
-
-### Host File Permissions
-Lock down ownership and permissions on the host so only `root` and the container's `freerad` user (`UID 101`) can read configuration files and the server private key:
-
-```bash
-sudo chown -R 101:101 ./raddb ./certs
-sudo chmod 750 ./raddb ./certs
-sudo find ./raddb -type f -exec chmod 640 {} +
-sudo chmod 640 ./certs/server.key
-sudo chmod 644 ./certs/server.pem ./certs/ca_chain.pem
-```
 
 ## Troubleshooting & Logs
 
