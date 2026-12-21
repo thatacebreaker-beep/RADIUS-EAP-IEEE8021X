@@ -206,17 +206,12 @@ docker logs -f freeradius
 certs/
 *.pem
 *.key
-
-# Local environment overrides
 .env
 .env.*
 raddb/clients.conf
-
-# Runtime logs and temporary files
 *.log
 *.pid
-.DS_Store
-Thumbs.db
+
 ```
 
 ---
