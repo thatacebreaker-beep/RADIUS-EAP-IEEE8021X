@@ -41,9 +41,16 @@ cd RADIUS-EAP-IEEE8021X
 Place your server certificate, private key, and CA chain inside `./certs/`:
 
 ```bash
-cp /path/to/ca_chain.pem ./certs/ca_chain.pem
-cp /path/to/server.pem ./certs/server.pem
-cp /path/to/server.key ./certs/server.key
+mkdir -p certs
+chmod 700 certs
+
+# Add your PEM files and shared secret
+cp /path/to/ca_chain.pem certs/ca_chain.pem
+cp /path/to/server.pem certs/server.pem
+cp /path/to/server.key certs/server.key
+
+# Lock down sensitive files
+chmod 644 certs/*
 ```
 
 ### 3. Verify Certificate Paths in `./raddb/mods-enabled/eap`
