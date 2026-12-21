@@ -22,11 +22,7 @@ A hardened Docker Compose setup for running **FreeRADIUS** configured for **IEEE
 ## Features
 
 * **Certificate-Only Authentication (EAP-TLS):** Authenticates devices purely via client certificates signed by your CA (`certs/ca_chain.pem`)—no username or password lookups required.
-* **Container Hardening:**
-  * Runs as an unprivileged non-root user (`UID 101` / `freerad`).
-  * Read-only root filesystem (`read_only: true`) and read-only configuration/certificate mounts (`:ro`).
-  * Drops all Linux capabilities (`cap_drop: [ALL]`) and blocks privilege escalation (`no-new-privileges:true`).
-  * Uses ephemeral in-memory `tmpfs` mounts for `/tmp`, `/var/run/freeradius`, and `/var/log/freeradius`.
+* **Hardened Runtime:** Runs as an unprivileged user on a read-only root filesystem with dropped Linux capabilities.
 
 ## Prerequisites
 
@@ -89,8 +85,26 @@ client ap-or-switch {
 }
 ```
 
-### 5. Set Host File Permissions
-Ensure the container's `freerad` user (`UID 101`) has read access to `./raddb` and `./certs` while keeping private keys locked down on the host:
+### 5. Apply Host Permissions & Start the Service
+Apply the file permissions from the [Hardening](#hardening) section below, then launch FreeRADIUS in detached mode:
+
+```bash
+docker compose up -d
+```
+
+## Hardening
+
+### Container Security Controls
+The `docker-compose.yml` applies the following defense-in-depth restrictions:
+
+* **Non-root execution (`user: "101:101"`):** Starts directly as the unprivileged `freerad` user.
+* **Read-only filesystem (`read_only: true`):** Prevents runtime modifications to the container filesystem, paired with `:ro` volume mounts for `./raddb` and `./certs`.
+* **Dropped capabilities (`cap_drop: [ALL]`):** Strips all Linux kernel capabilities.
+* **Privilege escalation prevention (`no-new-privileges:true`):** Blocks processes from gaining elevated privileges via `setuid`/`setgid` binaries.
+* **Ephemeral `tmpfs` mounts:** Isolates writable runtime directories (`/tmp`, `/var/run/freeradius`, `/var/log/freeradius`) in memory with `noexec` on `/tmp`.
+
+### Host File Permissions
+Lock down ownership and permissions on the host so only `root` and the container's `freerad` user (`UID 101`) can read configuration files and the server private key:
 
 ```bash
 sudo chown -R 101:101 ./raddb ./certs
@@ -98,13 +112,6 @@ sudo chmod 750 ./raddb ./certs
 sudo find ./raddb -type f -exec chmod 640 {} +
 sudo chmod 640 ./certs/server.key
 sudo chmod 644 ./certs/server.pem ./certs/ca_chain.pem
-```
-
-### 6. Start the Service
-Launch FreeRADIUS in detached mode:
-
-```bash
-docker compose up -d
 ```
 
 ## Troubleshooting & Logs
