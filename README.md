@@ -7,7 +7,6 @@ A hardened Docker Compose setup for running **FreeRADIUS** configured for **IEEE
 ```text
 .
 ├── certs/
-│   └── .gitkeep                      # Directory for ca_chain.pem, server.pem, and server.key
 ├── raddb/                            # FreeRADIUS configuration directory mapped to /etc/raddb
 │   ├── clients.conf                  # RADIUS clients (switches, access points, monitoring clients)
 │   ├── mods-enabled/
@@ -35,7 +34,7 @@ A hardened Docker Compose setup for running **FreeRADIUS** configured for **IEEE
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com
+git clone https://github.com/thatacebreaker-beep/RADIUS-EAP-IEEE8021X
 cd RADIUS-EAP-IEEE8021X
 ```
 
