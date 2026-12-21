@@ -1,6 +1,6 @@
 # RADIUS-EAP-IEEE8021X
 
-A hardened Docker Compose setup for running **FreeRADIUS** configured for **IEEE 802.1X** network authentication using **EAP-TLS** (client certificate authentication without local user passwords).
+A hardened Docker Compose setup for running **FreeRADIUS** configured for **IEEE 802.1X** network authentication using **EAP-TLS** (client certificate authentication only).
 
 ## Repository Structure
 
