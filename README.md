@@ -214,3 +214,7 @@ Thumbs.db
 ```
 
 ---
+
+## License
+
+JJB - raccoon-cloud.nl — see...  `Nah its free for all` no further details.
