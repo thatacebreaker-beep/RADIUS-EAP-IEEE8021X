@@ -1,18 +1,22 @@
 # RADIUS-EAP-IEEE8021X
 
-A hardened Docker Compose setup for running **FreeRADIUS** configured for **IEEE 802.1X** network authentication using **EAP-TLS** (client certificate authentication).
+A hardened Docker Compose setup for running **FreeRADIUS** configured for **IEEE 802.1X** network authentication using **EAP-TLS** (client certificate authentication without local user passwords).
 
 ## Repository Structure
 
 ```text
 .
 ├── certs/
+│   ├── ca_chain.pem                  # Certificate Authority chain used to verify client & server certs (gitignored)
+│   ├── server.pem                    # RADIUS server public certificate (gitignored)
+│   └── server.key                    # RADIUS server private key (gitignored)
 ├── raddb/                            # FreeRADIUS configuration directory mapped to /etc/raddb
 │   ├── clients.conf                  # RADIUS clients (switches, access points, VPN gateways)
 │   ├── mods-enabled/
 │   │   └── eap                       # EAP-TLS & certificate path configuration
 │   └── sites-enabled/
 │       └── default                   # Main RADIUS virtual server (authorize & authenticate)
+├── .gitignore                        # Excludes private keys and certificate files
 └── docker-compose.yml                # Hardened container definition
 ```
 
@@ -33,24 +37,17 @@ A hardened Docker Compose setup for running **FreeRADIUS** configured for **IEEE
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/thatacebreaker-beep/RADIUS-EAP-IEEE8021X
+git clone https://github.com
 cd RADIUS-EAP-IEEE8021X
 ```
 
 ### 2. Add Your Certificates
-Place your server certificate, private key, and CA chain inside `./certs/`:
+Place your server certificate, private key, and CA chain inside `./certs/` (these files are ignored by `.gitignore`):
 
 ```bash
-mkdir -p certs
-chmod 700 certs
-
-# Add your PEM files and shared secret
-cp /path/to/ca_chain.pem certs/ca_chain.pem
-cp /path/to/server.pem certs/server.pem
-cp /path/to/server.key certs/server.key
-
-# Lock down sensitive files
-chmod 644 certs/*
+cp /path/to/ca_chain.pem ./certs/ca_chain.pem
+cp /path/to/server.pem ./certs/server.pem
+cp /path/to/server.key ./certs/server.key
 ```
 
 ### 3. Verify Certificate Paths in `./raddb/mods-enabled/eap`
@@ -80,20 +77,48 @@ eap {
 ```
 
 ### 4. Configure RADIUS Clients
-Edit `./raddb/clients.conf` to define your Network Access Servers (switches, Wi-Fi access points, or VPN gateways) and their shared secrets:
-
-```text
-client ap-or-switch {
-    ipaddr = 192.168.1.0/24
-    secret = CHANGE_ME_STRONG_SECRET
-}
-```
+Edit `./raddb/clients.conf` and replace `<radius-client-shared-secret>` with your actual shared secret (see [Adding a RADIUS Client](#adding-a-radius-client-raddbclientsconf) below).
 
 ### 5. Apply Host Permissions & Start the Service
 Apply the file permissions from the [Hardening](#hardening) section below, then launch FreeRADIUS in detached mode:
 
 ```bash
 docker compose up -d
+```
+
+## Adding a RADIUS Client (`raddb/clients.conf`)
+
+FreeRADIUS rejects requests from unknown IP addresses by default. Every Network Access Server (NAS)—such as a managed switch, Wi-Fi access point, or monitoring client—must be registered in `./raddb/clients.conf`.
+
+### 1. Configure or Add a Client Block
+By default, `./raddb/clients.conf` includes a client definition for `radiusmon-application`. Update `<radius-client-shared-secret>` and add additional `client` blocks as needed:
+
+```text
+client radiusmon-application {
+	ipaddr		= 192.168.0.0/24
+	shortname	= radiusmon-application
+	secret		= <radius-client-shared-secret>
+}
+
+# Example: Additional switch or Wi-Fi access point
+client switch-core-01 {
+	ipaddr		= 192.168.10.2
+	shortname	= switch-core-01
+	secret		= <another-shared-secret>
+}
+```
+
+* **`ipaddr`:** Single IPv4/IPv6 address or CIDR subnet of the authenticator sending RADIUS packets.
+* **`shortname`:** Label used in FreeRADIUS logs to identify the client.
+* **`secret`:** Shared secret configured identically on both FreeRADIUS and your client device. Generate a strong random string with `openssl rand -base64 32`.
+
+### 2. Apply Changes
+After updating `./raddb/clients.conf`, verify permissions and restart the container:
+
+```bash
+sudo chown 101:101 ./raddb/clients.conf
+sudo chmod 640 ./raddb/clients.conf
+docker compose restart freeradius
 ```
 
 ## Hardening
@@ -139,23 +164,3 @@ docker logs -f freeradius
 | :--- | :--- | :--- |
 | `1812` | UDP | RADIUS Authentication (IEEE 802.1X / EAP-TLS) |
 | `1813` | UDP | RADIUS Accounting |
-
-## Recommended `.gitignore`
-
-```gitignore
-certs/
-*.pem
-*.key
-*.crt
-
-# Local environment and secret overrides
-.env
-.env.*
-raddb/clients.conf
-
-# Runtime logs and temporary files
-*.log
-*.pid
-.DS_Store
-Thumbs.db
-```
