@@ -14,8 +14,8 @@ services:
       - /var/run/freeradius:uid=101,gid=101,mode=0750,size=4m
       - /var/log/freeradius:uid=101,gid=101,mode=0750,size=64m
     ports:
-      - "10.10.0.38:1812:1812/udp"
-      - "10.10.0.38:1813:1813/udp"
+      - "1812:1812/udp"
+      - "1813:1813/udp"
     volumes:
       - ./raddb/clients.conf:/etc/raddb/clients.conf:ro
       - ./raddb/radiusd.conf:/etc/raddb/radiusd.conf:ro
