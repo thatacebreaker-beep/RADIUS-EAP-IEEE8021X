@@ -6,7 +6,7 @@ A hardened Docker Compose setup for running **FreeRADIUS** configured for **IEEE
 
 ```text
 .
-├── certs/
+├── certs/                            # (Git-ignored) Local directory for CA, server cert, key
 ├── raddb/                            # FreeRADIUS configuration directory mapped to /etc/raddb
 │   ├── clients.conf                  # RADIUS clients (switches, access points, monitoring clients)
 │   ├── mods-enabled/
