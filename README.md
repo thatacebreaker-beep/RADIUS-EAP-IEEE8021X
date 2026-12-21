@@ -200,7 +200,6 @@ docker logs -f freeradius
 certs/
 *.pem
 *.key
-*.crt
 
 # Local environment overrides
 .env
