@@ -117,7 +117,13 @@ eap {
   * **`AES256-GCM` / `AES128-GCM` / `CHACHA20-POLY1305`:** Restricts encryption to modern Authenticated Encryption with Associated Data (AEAD) ciphers, removing weak algorithms such as `RC4`, `3DES`, `MD5`, and CBC-mode suites.
   * Using `DEFAULT` is also valid if you rely on your host OS OpenSSL crypto-policy, whereas an explicit list guarantees consistent cipher enforcement across container updates.
 * **`cipher_server_preference = yes`:** Instructs FreeRADIUS to pick the strongest cipher from its own `cipher_list` rather than letting the connecting client choose.
-* **`ecdh_curve = "prime256v1"`:** Sets the elliptic curve (NIST P-256) used during ECDHE key exchange, offering broad compatibility across enterprise switches, access points, and OS supplicants.
+* **`ecdh_curve`:** Passes curve names directly to OpenSSL for ECDHE key exchange (currently set to `"secp384r1"` in the example above). You can specify a single curve, a colon-separated list (e.g., `"X25519:prime256v1:secp384r1"`), or `""` for automatic OpenSSL negotiation:
+  * **`prime256v1` (alias: `secp256r1` / NIST P-256):** The FreeRADIUS default; offers the broadest compatibility across legacy and modern enterprise clients.
+  * **`X25519`:** Fast, modern Curve25519 key exchange preferred by most modern operating systems and TLS 1.3 clients.
+  * **`secp384r1` (NIST P-384):** Higher-strength NIST curve commonly required in stricter government or enterprise crypto policies.
+  * **`secp521r1` (NIST P-521):** Maximum-strength NIST curve (less common on embedded IoT/hardware supplicants).
+  * **`X448`:** High-security Montgomery curve supported in TLS 1.3.
+  * To list all named curves supported by OpenSSL inside the container, run: `docker exec 
 
 #### OCSP (Online Certificate Status Protocol)
 OCSP checks whether a client certificate has been revoked by querying your CA's OCSP responder in real time during the EAP-TLS handshake:
