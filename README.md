@@ -80,7 +80,7 @@ eap {
         tls_max_version = "1.3"
         cipher_list = "ECDHE-ECDSA-AES256-GCM-SHA384:ECDHE-RSA-AES256-GCM-SHA384:ECDHE-ECDSA-CHACHA20-POLY1305:ECDHE-RSA-CHACHA20-POLY1305:ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256"
         cipher_server_preference = yes
-        ecdh_curve = "prime256v1"
+        ecdh_curve = "secp384r1"
 
         # Certificate Revocation (CRL & OCSP)
         check_crl = no
@@ -88,7 +88,7 @@ eap {
         ocsp {
             enable = no
             override_cert_url = no
-            url = "http://example.com"
+            url = "http://example.com/ocsp"
         }
     }
 
