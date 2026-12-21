@@ -137,7 +137,7 @@ OCSP checks whether a client certificate has been revoked by querying your CA's 
   * **`softfail = yes` (Optional):** If set to `yes` inside the `ocsp { ... }` block, FreeRADIUS still allows authentication if the OCSP server is unreachable. Keep it `no` (default) to fail closed when revocation status cannot be verified.
 
 ### 4. Configure RADIUS Clients (`./raddb/clients.conf`)
-FreeRADIUS rejects requests from unknown IP addresses by default. Every Network Access Server (NAS)—such as a managed switch, Wi-Fi access point, or monitoring client—must be registered in `./raddb/clients.conf`.
+FreeRADIUS rejects requests from unknown IP addresses by default. Every Network Access Server (NAS)—such as a managed switch, Upstream Radius-proxy, Wi-Fi access point, or monitoring client—must be registered in `./raddb/clients.conf`.
 
 Replace `<radius-client-shared-secret>` in `./raddb/clients.conf` and add additional `client` blocks as needed:
 
